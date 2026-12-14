@@ -6,8 +6,40 @@ from pathlib import Path
 import streamlit_authenticator as stauth
 
 # Config
-page_icon = Image.open("cover.png")
-st.set_page_config(layout="centered", page_title="Gym Posture Correction", page_icon=page_icon, )
+import base64
+# Absolute image paths
+BASE_DIR = Path(__file__).resolve().parent
+def display_local_image(filename, max_width="100%"):
+    image_path = BASE_DIR / filename
+
+    encoded = base64.b64encode(
+        image_path.read_bytes()
+    ).decode("utf-8")
+
+    st.markdown(
+        f"""
+        <div style="display:flex; justify-content:center;">
+            <img
+                src="data:image/png;base64,{encoded}"
+                style="width:100%; max-width:{max_width}; height:auto;"
+            >
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+COVER_PATH = BASE_DIR / "cover.png"
+FITX_PATH = BASE_DIR / "Fitx.png"
+
+# Load and convert images
+cover_image = Image.open(COVER_PATH).convert("RGB")
+
+
+# Page configuration
+st.set_page_config(
+    layout="centered",
+    page_title="Gym Posture Correction",
+    page_icon="💪"
+)
 #Login page
 file_path = Path(__file__).parent / "hashed.pkl" 
 with open(file_path, "rb") as f:
@@ -131,8 +163,10 @@ if authentication_status == True:
             st.write("\n")
 
     # Logo 
-    col1, col2, col3 = st.columns([0.25,1,0.25])
-    col2.image("Fitx.png", width="stretch")
+    col1, col2, col3 = st.columns([0.25, 1, 0.25])
+
+    with col2:
+        display_local_image("Fitx.png", "500px")
     new_line(2)
 
     # Description
